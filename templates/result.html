@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Analysis Result | CardioGuard ML</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="container nav-container">
+            <div class="logo">
+                <i class="fa-solid fa-heart-pulse logo-icon"></i>
+                <span class="logo-text">CardioGuard <span>ML</span></span>
+            </div>
+            <div class="nav-tag">
+                <i class="fa-solid fa-graduation-cap"></i> College Project Submission
+            </div>
+        </div>
+    </header>
+
+    <main class="container main-content">
+
+        <!-- Result Status Banner Card -->
+        <section class="result-banner {% if prediction == 1 %}banner-danger{% else %}banner-success{% endif %}">
+            <div class="result-badge">
+                {% if prediction == 1 %}
+                    <i class="fa-solid fa-triangle-exclamation"></i> HIGH RISK DETECTED
+                {% else %}
+                    <i class="fa-solid fa-circle-check"></i> NORMAL / LOW RISK
+                {% endif %}
+            </div>
+
+            <h2>
+                {% if prediction == 1 %}
+                    Potential Heart Disease Indicated
+                {% else %}
+                    No Heart Disease Detected
+                {% endif %}
+            </h2>
+
+            <p class="result-subtext">
+                {% if prediction == 1 %}
+                    The Machine Learning model indicates a heightened statistical probability for cardiovascular abnormalities based on clinical parameters.
+                {% else %}
+                    The clinical parameters provided fall within standard healthy physiological thresholds according to model classification.
+                {% endif %}
+            </p>
+
+            <!-- Confidence Bar -->
+            <div class="confidence-container">
+                <div class="confidence-header">
+                    <span>Model Confidence Score:</span>
+                    <strong>{{ confidence }}%</strong>
+                </div>
+                <div class="progress-bg">
+                    <div class="progress-bar {% if prediction == 1 %}bar-danger{% else %}bar-success{% endif %}" style="width: {{ confidence }}%;"></div>
+                </div>
+                <small class="model-used-tag"><i class="fa-solid fa-microchip"></i> Classified by: {{ model_name }}</small>
+            </div>
+        </section>
+
+        <!-- Risk Factors & Recommendation Cards Grid -->
+        <div class="details-grid">
+            
+            <!-- Patient Input Parameters Summary -->
+            <div class="form-card">
+                <div class="card-header">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                    <h2>Patient Clinical Parameters</h2>
+                </div>
+
+                <table class="summary-table">
+                    <thead>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Submitted Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for key, val in input_summary.items() %}
+                        <tr>
+                            <td class="param-name">{{ key }}</td>
+                            <td class="param-val">{{ val }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Risk Indicators & Clinical Guidance -->
+            <div class="form-card">
+                <div class="card-header">
+                    <i class="fa-solid fa-stethoscope"></i>
+                    <h2>Key Clinical Indicators</h2>
+                </div>
+
+                <div class="indicators-box">
+                    {% if risk_factors %}
+                        <h4><i class="fa-solid fa-triangle-exclamation color-danger"></i> Notable Risk Contributors Identified:</h4>
+                        <ul class="risk-list">
+                            {% for factor in risk_factors %}
+                                <li><i class="fa-solid fa-angle-right"></i> {{ factor }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="no-risk-box">
+                            <i class="fa-solid fa-shield-heart"></i>
+                            <p>No critical physiological risk alerts detected in submitted parameters.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="medical-disclaimer-box">
+                    <h4><i class="fa-solid fa-user-nurse"></i> Medical Disclaimer:</h4>
+                    <p>This software is developed strictly for <strong>academic and educational demonstration</strong> in a college setting. It uses standard Scikit-Learn classification algorithms and is not intended to replace professional medical diagnosis.</p>
+                </div>
+
+                <div class="action-bar">
+                    <a href="/" class="btn btn-primary btn-block">
+                        <i class="fa-solid fa-rotate-left"></i> Run Another Prediction
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <footer class="footer">
+            <p>Developed with Python, Flask, Pandas, NumPy &amp; Scikit-learn &bull; College Submission Project</p>
+        </footer>
+    </main>
+
+</body>
+</html>

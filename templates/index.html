@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heart Disease Prediction System | ML Project</title>
+    <!-- Google Fonts & Font Awesome Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="navbar">
+        <div class="container nav-container">
+            <div class="logo">
+                <i class="fa-solid fa-heart-pulse logo-icon"></i>
+                <span class="logo-text">CardioGuard <span>ML</span></span>
+            </div>
+            <div class="nav-tag">
+                <i class="fa-solid fa-graduation-cap"></i> College Project Submission
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container main-content">
+
+        <!-- Hero Title Banner -->
+        <section class="hero-card">
+            <div class="hero-badge">
+                <i class="fa-solid fa-microchip"></i> Supervised Machine Learning Model
+            </div>
+            <h1>Heart Disease Prediction System</h1>
+            <p>An intelligent clinical decision support system utilizing <strong>Logistic Regression</strong>, <strong>Decision Tree</strong>, and <strong>Random Forest</strong> algorithms trained on the UCI Heart Dataset.</p>
+            
+            <!-- Quick Demo Buttons for Live Presentation -->
+            <div class="demo-toolbar">
+                <span class="demo-label"><i class="fa-solid fa-wand-magic-sparkles"></i> Quick Presets for Demo:</span>
+                <button type="button" class="btn btn-preset btn-preset-healthy" onclick="loadSampleData('healthy')">
+                    <i class="fa-solid fa-circle-check"></i> Fill Normal Sample
+                </button>
+
+                <button type="button" class="btn btn-preset btn-preset-risk" onclick="loadSampleData('risk')">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Fill High Risk Sample
+                </button>
+            </div>
+        </section>
+
+        <!-- Model Comparison Cards Bar -->
+        <section class="models-summary">
+            <h3><i class="fa-solid fa-chart-line"></i> Machine Learning Algorithms Performance</h3>
+            <div class="models-grid">
+                <div class="model-badge-card">
+                    <div class="model-icon lr-icon"><i class="fa-solid fa-sliders"></i></div>
+                    <div class="model-info">
+                        <h4>Logistic Regression</h4>
+                        <p class="model-acc">Accuracy: <span>84.4%</span></p>
+                    </div>
+                </div>
+
+                <div class="model-badge-card">
+                    <div class="model-icon dt-icon"><i class="fa-solid fa-sitemap"></i></div>
+                    <div class="model-info">
+                        <h4>Decision Tree</h4>
+                        <p class="model-acc">Accuracy: <span>80.3%</span></p>
+                    </div>
+                </div>
+
+                <div class="model-badge-card active-model">
+                    <div class="best-tag">BEST MODEL</div>
+                    <div class="model-icon rf-icon"><i class="fa-solid fa-tree"></i></div>
+                    <div class="model-info">
+                        <h4>Random Forest</h4>
+                        <p class="model-acc">Accuracy: <span>88.5%</span></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Input Form Section -->
+        <form action="/predict" method="POST" class="prediction-form" id="heartForm">
+            
+            <!-- Section 1: Demographics & Basic Vitals -->
+            <div class="form-card">
+                <div class="card-header">
+                    <i class="fa-solid fa-user-doctor"></i>
+                    <h2>1. Patient Demographics & Vitals</h2>
+                </div>
+
+                <div class="form-grid">
+                    <!-- Age -->
+                    <div class="form-group">
+                        <label for="age"><i class="fa-solid fa-calendar"></i> Age (Years)</label>
+                        <input type="number" id="age" name="age" min="18" max="100" value="52" required placeholder="e.g. 52">
+                        <small class="help-text">Patient age in years (18 - 100)</small>
+                    </div>
+
+                    <!-- Sex -->
+                    <div class="form-group">
+                        <label for="sex"><i class="fa-solid fa-venus-mars"></i> Biological Sex</label>
+                        <select id="sex" name="sex" required>
+                            <option value="1" selected>Male (1)</option>
+                            <option value="0">Female (0)</option>
+                        </select>
+                        <small class="help-text">Biological gender at birth</small>
+                    </div>
+
+                    <!-- Resting BP -->
+                    <div class="form-group">
+                        <label for="trestbps"><i class="fa-solid fa-gauge-high"></i> Resting Blood Pressure (mm Hg)</label>
+                        <input type="number" id="trestbps" name="trestbps" min="80" max="220" value="125" required placeholder="e.g. 125">
+                        <small class="help-text">Resting BP upon admission (Normal: 120 mm Hg)</small>
+                    </div>
+
+                    <!-- Serum Cholesterol -->
+                    <div class="form-group">
+                        <label for="chol"><i class="fa-solid fa-droplet"></i> Serum Cholesterol (mg/dl)</label>
+                        <input type="number" id="chol" name="chol" min="100" max="600" value="212" required placeholder="e.g. 212">
+                        <small class="help-text">Serum cholesterol level (Desirable: &lt; 200 mg/dl)</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2: Clinical Symptoms & ECG -->
+            <div class="form-card">
+                <div class="card-header">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                    <h2>2. Cardiac Symptoms & Diagnostic Measurements</h2>
+                </div>
+
+                <div class="form-grid">
+                    <!-- Chest Pain Type (cp) -->
+                    <div class="form-group">
+                        <label for="cp"><i class="fa-solid fa-notes-medical"></i> Chest Pain Type (CP)</label>
+                        <select id="cp" name="cp" required>
+                            <option value="0">0: Typical Angina</option>
+                            <option value="1">1: Atypical Angina</option>
+                            <option value="2" selected>2: Non-Anginal Pain</option>
+                            <option value="3">3: Asymptomatic</option>
+                        </select>
+                        <small class="help-text">Sub-type of chest pain experienced</small>
+                    </div>
+
+                    <!-- Fasting Blood Sugar (fbs) -->
+                    <div class="form-group">
+                        <label for="fbs"><i class="fa-solid fa-cubes-stacked"></i> Fasting Blood Sugar &gt; 120 mg/dl</label>
+                        <select id="fbs" name="fbs" required>
+                            <option value="0" selected>False (0 - Normal Fasting Glucose)</option>
+                            <option value="1">True (1 - High Fasting Glucose)</option>
+                        </select>
+                        <small class="help-text">Blood sugar after 8h fasting</small>
+                    </div>
+
+                    <!-- Resting ECG (restecg) -->
+                    <div class="form-group">
+                        <label for="restecg"><i class="fa-solid fa-wave-square"></i> Resting Electrocardiographic Results</label>
+                        <select id="restecg" name="restecg" required>
+                            <option value="0" selected>0: Normal</option>
+                            <option value="1">1: ST-T Wave Abnormality</option>
+                            <option value="2">2: Left Ventricular Hypertrophy</option>
+                        </select>
+                        <small class="help-text">Resting ECG baseline waveform</small>
+                    </div>
+
+                    <!-- Max Heart Rate (thalach) -->
+                    <div class="form-group">
+                        <label for="thalach"><i class="fa-solid fa-bolt"></i> Max Heart Rate Achieved (bpm)</label>
+                        <input type="number" id="thalach" name="thalach" min="60" max="220" value="168" required placeholder="e.g. 168">
+                        <small class="help-text">Maximum heart rate during stress test</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Exercise Stress Test Features -->
+            <div class="form-card">
+                <div class="card-header">
+                    <i class="fa-solid fa-person-running"></i>
+                    <h2>3. Exercise Test & Advanced Indicators</h2>
+                </div>
+
+                <div class="form-grid">
+                    <!-- Exercise Induced Angina (exang) -->
+                    <div class="form-group">
+                        <label for="exang"><i class="fa-solid fa-shield-heart"></i> Exercise Induced Angina</label>
+                        <select id="exang" name="exang" required>
+                            <option value="0" selected>No (0)</option>
+                            <option value="1">Yes (1)</option>
+                        </select>
+                        <small class="help-text">Chest pain provoked by exercise</small>
+                    </div>
+
+                    <!-- ST Depression (oldpeak) -->
+                    <div class="form-group">
+                        <label for="oldpeak"><i class="fa-solid fa-chart-line-down"></i> ST Depression (Oldpeak)</label>
+                        <input type="number" step="0.1" id="oldpeak" name="oldpeak" min="0.0" max="10.0" value="1.0" required placeholder="e.g. 1.0">
+                        <small class="help-text">ST depression induced by exercise relative to rest</small>
+                    </div>
+
+                    <!-- Slope -->
+                    <div class="form-group">
+                        <label for="slope"><i class="fa-solid fa-arrow-trend-up"></i> Slope of Peak Exercise ST</label>
+                        <select id="slope" name="slope" required>
+                            <option value="0">0: Upsloping</option>
+                            <option value="1">1: Flat</option>
+                            <option value="2" selected>2: Downsloping</option>
+                        </select>
+                        <small class="help-text">Slope gradient of peak exercise ST segment</small>
+                    </div>
+
+                    <!-- Number of Vessels (ca) -->
+                    <div class="form-group">
+                        <label for="ca"><i class="fa-solid fa-code-branch"></i> Major Vessels Colored by Fluoroscopy (0-4)</label>
+                        <select id="ca" name="ca" required>
+                            <option value="0" selected>0 Major Vessels</option>
+                            <option value="1">1 Major Vessel</option>
+                            <option value="2">2 Major Vessels</option>
+                            <option value="3">3 Major Vessels</option>
+                            <option value="4">4 Major Vessels</option>
+                        </select>
+                        <small class="help-text">Number of vessels highlighted in fluoroscopy</small>
+                    </div>
+
+                    <!-- Thalassemia (thal) -->
+                    <div class="form-group">
+                        <label for="thal"><i class="fa-solid fa-dna"></i> Thalassemia Status</label>
+                        <select id="thal" name="thal" required>
+                            <option value="0">0: Normal</option>
+                            <option value="1">1: Fixed Defect</option>
+                            <option value="2" selected>2: Reversable Defect</option>
+                            <option value="3">3: Other</option>
+                        </select>
+                        <small class="help-text">Blood disorder diagnosis category</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="submit-container">
+                <button type="submit" class="btn btn-primary btn-submit">
+                    <i class="fa-solid fa-heart-pulse"></i> Predict Heart Disease Risk
+                </button>
+            </div>
+        </form>
+
+        <footer class="footer">
+            <p>Developed with Python, Flask, Pandas, NumPy &amp; Scikit-learn &bull; College Submission Project</p>
+        </footer>
+    </main>
+
+    <!-- JavaScript for Demo Auto-fill presets -->
+    <script>
+        function loadSampleData(type) {
+            if (type === 'healthy') {
+                document.getElementById('age').value = 41;
+                document.getElementById('sex').value = "0"; // Female
+                document.getElementById('cp').value = "1"; // Atypical Angina
+                document.getElementById('trestbps').value = 118;
+                document.getElementById('chol').value = 195;
+                document.getElementById('fbs').value = "0";
+                document.getElementById('restecg').value = "0";
+                document.getElementById('thalach').value = 175;
+                document.getElementById('exang').value = "0";
+                document.getElementById('oldpeak').value = 0.2;
+                document.getElementById('slope').value = "2";
+                document.getElementById('ca').value = "0";
+                document.getElementById('thal').value = "2";
+            } else if (type === 'risk') {
+                document.getElementById('age').value = 65;
+                document.getElementById('sex').value = "1"; // Male
+                document.getElementById('cp').value = "0"; // Typical Angina
+                document.getElementById('trestbps').value = 152;
+                document.getElementById('chol').value = 298;
+                document.getElementById('fbs').value = "1";
+                document.getElementById('restecg').value = "1";
+                document.getElementById('thalach').value = 115;
+                document.getElementById('exang').value = "1";
+                document.getElementById('oldpeak').value = 3.2;
+                document.getElementById('slope').value = "1";
+                document.getElementById('ca').value = "2";
+                document.getElementById('thal').value = "3";
+            }
+        }
+    </script>
+</body>
+</html>
